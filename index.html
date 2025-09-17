@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALL CODING - Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-display: 'Anton', sans-serif;
+            --font-body: 'Poppins', sans-serif;
+            --primary-color: #00e0b8;
+            --danger-color: #ff4757;
+            --gradient-primary: linear-gradient(45deg, #00e0b8, #00b894);
+            --gradient-danger: linear-gradient(45deg, #ff4757, #e04757);
+            --bg-color: #0d1117;
+            --surface-color: #161b22;
+            --border-color: #30363d;
+            --input-bg-color: #0d1117;
+            --text-color: #e6edf3;
+            --text-muted: #8b949e;
+            --shadow-color: rgba(0, 224, 184, 0.2);
+            --shadow-color-danger: rgba(255, 71, 87, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .admin-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            letter-spacing: 2px;
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 2.8rem;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px var(--shadow-color);
+        }
+
+        .admin-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .admin-card summary {
+            font-family: var(--font-display);
+            letter-spacing: 1.5px;
+            font-size: 1.5rem;
+            padding: 20px;
+            cursor: pointer;
+            outline: none;
+            display: block;
+            transition: background-color 0.3s;
+        }
+        
+        .admin-card summary:hover {
+            background-color: rgba(255,255,255,0.03);
+        }
+
+        .admin-card[open] summary {
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-color);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+        
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--input-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: var(--font-body);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--shadow-color);
+        }
+
+        textarea { min-height: 100px; resize: vertical; }
+
+        .btn {
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: #000;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+
+        .btn-danger {
+            background: var(--gradient-danger);
+            color: #fff;
+            box-shadow: 0 4px 15px var(--shadow-color-danger);
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-color-danger);
+        }
+
+        .item-list { margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 25px; }
+
+        .managed-item {
+            background-color: var(--input-bg-color);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border: 1px solid var(--border-color);
+        }
+        .item-info { display: flex; align-items: center; gap: 15px; }
+        .item-info img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; }
+        .item-actions { display: flex; gap: 10px; flex-shrink: 0; }
+        
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: center;
+            z-index: 100; opacity: 0; transition: opacity 0.4s ease;
+        }
+        .modal.visible { display: flex; opacity: 1; }
+
+        .modal-content {
+            background-color: var(--surface-color);
+            padding: 30px; border-radius: 16px;
+            width: 90%; max-width: 600px;
+            max-height: 90vh; overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+        .modal.visible .modal-content { transform: scale(1); }
+        .modal-content h3 { font-family: var(--font-display); font-size: 2rem; color: var(--primary-color); margin-bottom: 20px;}
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <h1>ALL CODING - Admin Panel</h1>
+
+        <details class="admin-card" open>
+            <summary>Global App Settings</summary>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="logoUrl">App Logo URL</label>
+                    <input type="text" id="logoUrl">
+                </div>
+                <div class="form-group">
+                    <label for="popupMessage">Welcome Popup Message</label>
+                    <textarea id="popupMessage"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="saveConfig()">💾 Save Global Settings</button>
+            </div>
+        </details>
+
+        <details class="admin-card" open>
+            <summary>Home Page Banners</summary>
+            <div class="card-body">
+                <h4>Top Banner (goes to Free Coding)</h4>
+                <div class="form-group"><label>Image URL</label><input type="text" id="bannerTopUrl"></div>
+                <hr style="margin: 20px 0; border-color: var(--border-color);">
+                <h4>Middle Banner</h4>
+                <div class="form-group"><label>Image URL</label><input type="text" id="bannerMiddleUrl"></div>
+                <div class="form-group"><label>Website Link</label><input type="text" id="bannerMiddleLink"></div>
+                <hr style="margin: 20px 0; border-color: var(--border-color);">
+                <h4>Bottom Banner</h4>
+                <div class="form-group"><label>Image URL</label><input type="text" id="bannerBottomUrl"></div>
+                <div class="form-group"><label>Website Link</label><input type="text" id="bannerBottomLink"></div>
+                <button class="btn btn-primary" onclick="saveBanners()">💾 Save Banner Settings</button>
+            </div>
+        </details>
+
+        <details class="admin-card">
+            <summary>Manage FREE Coding</summary>
+            <div class="card-body">
+                <h4>Add New Free Project</h4>
+                <div class="form-group"><label>Name</label><input type="text" id="freeName"></div>
+                <div class="form-group"><label>List Image URL</label><input type="text" id="freeListImg"></div>
+                <div class="form-group"><label>Screenshot 1 URL</label><input type="text" id="freeSS1"></div>
+                <div class="form-group"><label>Screenshot 2 URL</label><input type="text" id="freeSS2"></div>
+                <div class="form-group"><label>Screenshot 3 URL</label><input type="text" id="freeSS3"></div>
+                <div class="form-group"><label>Google Drive Download URL</label><input type="text" id="freeDownload"></div>
+                <button class="btn btn-primary" onclick="addFreeCoding()">✨ Add Free Project</button>
+                
+                <div id="free-coding-list" class="item-list"></div>
+            </div>
+        </details>
+        
+        <details class="admin-card">
+            <summary>Manage PREMIUM Coding</summary>
+            <div class="card-body">
+                <h4>Add New Premium Project</h4>
+                <div class="form-group"><label>Name</label><input type="text" id="premiumName"></div>
+                <div class="form-group"><label>List Image URL</label><input type="text" id="premiumListImg"></div>
+                <div class="form-group"><label>Price (e.g., ৳500)</label><input type="text" id="premiumPrice"></div>
+                <button class="btn btn-primary" onclick="addPremiumCoding()">💎 Add Premium Project</button>
+                
+                <div id="premium-coding-list" class="item-list"></div>
+            </div>
+        </details>
+    </div>
+    
+    <div id="edit-free-modal" class="modal">
+        <div class="modal-content">
+            <h3>Edit Free Project</h3>
+            <input type="hidden" id="editFreeKey">
+            <div class="form-group"><label>Name</label><input type="text" id="editFreeName"></div>
+            <div class="form-group"><label>List Image URL</label><input type="text" id="editFreeListImg"></div>
+            <div class="form-group"><label>Screenshot 1 URL</label><input type="text" id="editFreeSS1"></div>
+            <div class="form-group"><label>Screenshot 2 URL</label><input type="text" id="editFreeSS2"></div>
+            <div class="form-group"><label>Screenshot 3 URL</label><input type="text" id="editFreeSS3"></div>
+            <div class="form-group"><label>Google Drive Download URL</label><input type="text" id="editFreeDownload"></div>
+            <button class="btn btn-primary" onclick="updateFreeCoding()">💾 Save Changes</button>
+            <button class="btn btn-danger" onclick="closeModal('edit-free-modal')">❌ Cancel</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBOmFgrSE8FeJ1FeiOEKQeePl_X5qkOZ7w",
+            authDomain: "tournament-app-c08d5.firebaseapp.com",
+            databaseURL: "https://tournament-app-c08d5-default-rtdb.firebaseio.com",
+            projectId: "tournament-app-c08d5",
+            storageBucket: "tournament-app-c08d5.firebasestorage.app",
+            messagingSenderId: "655362389707",
+            appId: "1:655362389707:web:42afc0f7a02e1c9dee4d4e",
+            measurementId: "G-V1XQ7KQXMQ"
+        };
+        if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+        const db = firebase.database().ref('allcoding-app');
+
+        // --- সেভ এবং আপডেট করার ফাংশন ---
+        const saveConfig = () => db.child('config').set({ logoUrl: document.getElementById('logoUrl').value, popupMessage: document.getElementById('popupMessage').value }).then(() => alert('Global settings saved!'));
+        const saveBanners = () => db.child('homeBanners').set({
+            top: { imageUrl: document.getElementById('bannerTopUrl').value },
+            middle: { imageUrl: document.getElementById('bannerMiddleUrl').value, linkUrl: document.getElementById('bannerMiddleLink').value },
+            bottom: { imageUrl: document.getElementById('bannerBottomUrl').value, linkUrl: document.getElementById('bannerBottomLink').value }
+        }).then(() => alert('Banners saved!'));
+
+        const addFreeCoding = () => db.child('freeCodings').push({
+            name: document.getElementById('freeName').value, listImageUrl: document.getElementById('freeListImg').value,
+            screenshot1Url: document.getElementById('freeSS1').value, screenshot2Url: document.getElementById('freeSS2').value,
+            screenshot3Url: document.getElementById('freeSS3').value, downloadUrl: document.getElementById('freeDownload').value
+        }).then(() => { alert('Free project added!'); });
+
+        const addPremiumCoding = () => db.child('premiumCodings').push({
+            name: document.getElementById('premiumName').value, listImageUrl: document.getElementById('premiumListImg').value,
+            price: document.getElementById('premiumPrice').value
+        }).then(() => alert('Premium project added!'));
+
+        // --- ডেটা লোড করার ফাংশন ---
+        db.child('config').on('value', s => { if (s.exists()) { document.getElementById('logoUrl').value = s.val().logoUrl; document.getElementById('popupMessage').value = s.val().popupMessage; } });
+        db.child('homeBanners').on('value', s => { if (s.exists()) {
+            document.getElementById('bannerTopUrl').value = s.val().top.imageUrl;
+            document.getElementById('bannerMiddleUrl').value = s.val().middle.imageUrl;
+            document.getElementById('bannerMiddleLink').value = s.val().middle.linkUrl;
+            document.getElementById('bannerBottomUrl').value = s.val().bottom.imageUrl;
+            document.getElementById('bannerBottomLink').value = s.val().bottom.linkUrl;
+        }});
+
+        // --- Free Coding লিস্ট রেন্ডার করা (নতুন ডিজাইনের বাটন সহ) ---
+        db.child('freeCodings').on('value', snapshot => {
+            const listDiv = document.getElementById('free-coding-list');
+            listDiv.innerHTML = '';
+            snapshot.forEach(child => {
+                if (child.key === 'placeholder') return;
+                listDiv.innerHTML += `
+                    <div class="managed-item">
+                        <span class="item-info"><img src="${child.val().listImageUrl}">${child.val().name}</span>
+                        <div class="item-actions">
+                            <button class="btn btn-primary" onclick="editFreeItem('${child.key}')">✏️ Edit</button>
+                            <button class="btn btn-danger" onclick="deleteItem('freeCodings', '${child.key}')">🗑️ Delete</button>
+                        </div>
+                    </div>`;
+            });
+        });
+        
+        // --- Premium Coding লিস্ট রেন্ডার করা (নতুন ডিজাইনের বাটন সহ) ---
+        db.child('premiumCodings').on('value', snapshot => {
+            const listDiv = document.getElementById('premium-coding-list');
+            listDiv.innerHTML = '';
+            snapshot.forEach(child => {
+                if (child.key === 'placeholder') return;
+                listDiv.innerHTML += `
+                    <div class="managed-item">
+                        <span class="item-info"><img src="${child.val().listImageUrl}">${child.val().name} (${child.val().price})</span>
+                        <div class="item-actions">
+                            <button class="btn btn-danger" onclick="deleteItem('premiumCodings', '${child.key}')">🗑️ Delete</button>
+                        </div>
+                    </div>`;
+            });
+        });
+        
+        // --- ডিলিট, এডিট এবং মোডাল ফাংশন ---
+        const deleteItem = (path, key) => { if (confirm('Are you sure you want to delete this item?')) { db.child(path).child(key).remove().then(()=>alert('Item deleted!')); } };
+        
+        const editFreeItem = (key) => {
+            db.child('freeCodings').child(key).once('value', s => {
+                const data = s.val();
+                document.getElementById('editFreeKey').value = key;
+                document.getElementById('editFreeName').value = data.name;
+                document.getElementById('editFreeListImg').value = data.listImageUrl;
+                document.getElementById('editFreeSS1').value = data.screenshot1Url;
+                document.getElementById('editFreeSS2').value = data.screenshot2Url;
+                document.getElementById('editFreeSS3').value = data.screenshot3Url;
+                document.getElementById('editFreeDownload').value = data.downloadUrl;
+                openModal('edit-free-modal');
+            });
+        };
+
+        const updateFreeCoding = () => {
+            const key = document.getElementById('editFreeKey').value;
+            const data = {
+                name: document.getElementById('editFreeName').value, listImageUrl: document.getElementById('editFreeListImg').value,
+                screenshot1Url: document.getElementById('editFreeSS1').value, screenshot2Url: document.getElementById('editFreeSS2').value,
+                screenshot3Url: document.getElementById('editFreeSS3').value, downloadUrl: document.getElementById('editFreeDownload').value
+            };
+            db.child('freeCodings').child(key).update(data).then(() => { alert('Project updated!'); closeModal('edit-free-modal'); });
+        };
+        
+        const openModal = (id) => {
+            const modal = document.getElementById(id);
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('visible'), 10);
+        };
+        const closeModal = (id) => {
+            const modal = document.getElementById(id);
+            modal.classList.remove('visible');
+            setTimeout(() => modal.style.display = 'none', 400);
+        };
+    </script>
+</body>
+</html>
